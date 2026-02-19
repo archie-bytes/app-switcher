@@ -1,0 +1,104 @@
+﻿<Window x:Class="AppSwitcher.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- 阴影效果 -->
+        <DropShadowEffect x:Key="Shadow"
+                          BlurRadius="30"
+                          ShadowDepth="0"
+                          Opacity="0.45"/>
+
+        <!-- 图标卡片样式 -->
+        <Style x:Key="IconCardStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="6"/>
+            <Setter Property="Background" Value="#22FFFFFF"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#44FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 图标模板 -->
+        <DataTemplate x:Key="IconTemplate">
+            <Border>
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource IconCardStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter Property="BorderBrush" Value="Yellow"/>
+                                <Setter Property="BorderThickness" Value="2"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Image Source="{Binding Icon}"
+                       Width="32"
+                       Height="32"
+                       Stretch="Uniform"
+                       ToolTip="{Binding Title}"/>
+            </Border>
+        </DataTemplate>
+
+    </Window.Resources>
+
+    <Border CornerRadius="18"
+            Padding="24"
+            Background="#CC1E1E1E"
+            Effect="{StaticResource Shadow}">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="14"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 上半：用户维护列表 -->
+            <ItemsControl x:Name="ManagedList"
+                          Grid.Row="0"
+                          ItemsSource="{Binding ManagedApps}"
+                          MouseLeftButtonUp="ManagedList_Click">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel HorizontalAlignment="Center"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <StaticResource ResourceKey="IconTemplate"/>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- 分隔线 -->
+            <Separator Grid.Row="1"
+                       Opacity="0.25"
+                       Background="#66FFFFFF"/>
+
+            <!-- 下半：系统候选列表 -->
+            <ItemsControl x:Name="AvailableList"
+                          Grid.Row="2"
+                          ItemsSource="{Binding AvailableApps}"
+                          MouseLeftButtonUp="AvailableList_Click">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel HorizontalAlignment="Center"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <StaticResource ResourceKey="IconTemplate"/>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </Grid>
+    </Border>
+</Window>
